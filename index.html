@@ -18,7 +18,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid 
 nav button{flex:1;background:none;border:0;padding:8px 2px 10px;font-size:13px;font-weight:700;color:#6b2430;cursor:pointer}
 nav button span{display:block;font-size:24px}nav button.on{color:#d90429}
 section{display:none}section.on{display:block}
-input,select{width:100%;padding:14px;border:2px solid #ffc2cc;border-radius:14px;font-size:17px;margin:6px 0 12px}
+input,select,textarea{width:100%;padding:14px;border:2px solid #ffc2cc;border-radius:14px;font-size:17px;margin:6px 0 12px}
 table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ffe0e5;text-align:left}
 .modal{display:none;position:fixed;inset:0;background:rgba(60,0,10,.55);z-index:9;padding:18px;overflow:auto}.modal.on{display:block}
 .modal .box{background:#fff;border-radius:26px;max-width:560px;margin:30px auto;padding:24px}
@@ -64,15 +64,25 @@ canvas{width:100%;height:190px}
 
 <section id="treinos"><div class="card"><h2>🌸 Meus Treinos</h2><div class="grid" id="listaTreinos"></div></div></section>
 
-<section id="agenda"><div class="card"><h2>📅 Agenda semanal</h2>
-<table><tr><th>Dia</th><th>Treino</th></tr>
-<tr><td>Segunda</td><td>Treino A — Pernas e glúteos 🍑</td></tr>
-<tr><td>Terça</td><td>Cardio + abdômen 🔥</td></tr>
-<tr><td>Quarta</td><td>Treino B — Costas e bíceps 💪</td></tr>
-<tr><td>Quinta</td><td>Alongamento e mobilidade 🌼</td></tr>
-<tr><td>Sexta</td><td>Treino C — Peito, ombros e tríceps 🌸</td></tr>
-<tr><td>Sábado</td><td>Cardio leve / caminhada 🚶‍♀️</td></tr>
-<tr><td>Domingo</td><td>Descanso 🧸</td></tr></table></div></section>
+<section id="agenda"><div class="card"><h2>📅 Minha Agenda</h2>
+<p class="small">Monte sua agenda do seu jeito, Cell 🧸🌸 Adicione seus treinos e compromissos por dia e horário. Fica salvo no seu celular.</p>
+<div id="agendaList"></div>
+<button class="btn" onclick="openAgendaForm()">➕ Adicionar na agenda</button>
+<button class="btn alt" onclick="restoreAgenda()">↩️ Voltar agenda sugerida</button></div>
+<div class="card" id="agendaFormCard" style="display:none"><h2 id="agendaFormTitle">➕ Novo compromisso</h2>
+<input type="hidden" id="agId">
+<label>Dia da semana</label><select id="agDia">
+<option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option></select>
+<label>Horário</label><input type="time" id="agHora" value="18:00">
+<label>Tipo de treino / compromisso</label><select id="agTipo">
+<option>Treino A — Pernas e glúteos 🍑</option><option>Treino B — Costas e bíceps 💪</option>
+<option>Treino C — Peito, ombros e tríceps 🌸</option><option>Cardio 🔥</option>
+<option>Alongamento e mobilidade 🌼</option><option>Abdômen 🧸</option>
+<option>Descanso 🧸</option><option>Compromisso 📌</option><option>Outro 🌷</option></select>
+<label>Nome (se quiser escrever o seu)</label><input id="agNome" placeholder="Ex.: Plantão, consulta, treino com amiga...">
+<label>Observação</label><textarea id="agObs" rows="2" placeholder="Ex.: levar garrafinha, não esquecer a toalha..."></textarea>
+<button class="btn" onclick="saveAgenda()">💾 Salvar na agenda</button>
+<button class="btn alt" onclick="closeAgendaForm()">Cancelar</button></div></section>
 
 <section id="progresso"><div class="card"><h2>📈 Meu progresso</h2>
 <label>Data</label><input type="date" id="pData">
@@ -182,6 +192,52 @@ function toggleCheck(k,el){const checks=JSON.parse(localStorage.getItem('treinoC
 if(el.checked)checks[k]=1;else delete checks[k];
 localStorage.setItem('treinoCell_checks',JSON.stringify(checks));
 el.closest('.excheck').classList.toggle('done',el.checked);renderWow();}
+
+// agenda editável dela
+const AGENDA_PADRAO=[
+{dia:'Segunda',hora:'18:00',tipo:'Treino A — Pernas e glúteos 🍑',nome:'',obs:''},
+{dia:'Terça',hora:'18:00',tipo:'Cardio 🔥',nome:'Cardio + abdômen',obs:''},
+{dia:'Quarta',hora:'18:00',tipo:'Treino B — Costas e bíceps 💪',nome:'',obs:''},
+{dia:'Quinta',hora:'18:00',tipo:'Alongamento e mobilidade 🌼',nome:'',obs:''},
+{dia:'Sexta',hora:'18:00',tipo:'Treino C — Peito, ombros e tríceps 🌸',nome:'',obs:''},
+{dia:'Sábado',hora:'09:00',tipo:'Cardio 🔥',nome:'Cardio leve / caminhada 🚶‍♀️',obs:''},
+{dia:'Domingo',hora:'',tipo:'Descanso 🧸',nome:'Descanso',obs:''}];
+const DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+function getAgenda(){const a=localStorage.getItem('treinoCell_agenda');
+if(a===null){localStorage.setItem('treinoCell_agenda',JSON.stringify(AGENDA_PADRAO));return AGENDA_PADRAO.slice();}
+try{return JSON.parse(a)||[]}catch(e){return[]}}
+function setAgenda(a){localStorage.setItem('treinoCell_agenda',JSON.stringify(a));}
+const esc=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderAgenda(){const a=getAgenda();
+document.getElementById('agendaList').innerHTML=DIAS.map(dia=>{
+const itens=a.map((x,i)=>({...x,i})).filter(x=>x.dia===dia).sort((x,y)=>(x.hora||'99').localeCompare(y.hora||'99'));
+return `<h3 style="color:#b3001b;margin:18px 0 6px">🌸 ${dia}</h3>`+(itens.length?itens.map(x=>
+`<div class="excheck" style="cursor:default"><div style="flex:1"><b>${x.hora?esc(x.hora)+' — ':''}${esc(x.nome||x.tipo)}</b>${x.nome?'<br><span class="small">'+esc(x.tipo)+'</span>':''}${x.obs?'<br><span class="small">📝 '+esc(x.obs)+'</span>':''}</div>
+<button class="btn alt" style="width:auto;padding:10px 14px;margin:0" onclick="editAgenda(${x.i})">✏️ Editar</button>
+<button class="btn alt" style="width:auto;padding:10px 14px;margin:0" onclick="delAgenda(${x.i})">🗑️</button></div>`).join('')
+:'<p class="small">Nada marcado. Toque em Adicionar 🌷</p>');}).join('');}
+function openAgendaForm(){document.getElementById('agendaFormCard').style.display='block';
+document.getElementById('agendaFormTitle').textContent='➕ Novo compromisso';
+document.getElementById('agId').value='';document.getElementById('agNome').value='';
+document.getElementById('agObs').value='';document.getElementById('agHora').value='18:00';
+document.getElementById('agendaFormCard').scrollIntoView({behavior:'smooth'});}
+function closeAgendaForm(){document.getElementById('agendaFormCard').style.display='none';}
+function editAgenda(i){const x=getAgenda()[i];if(!x)return;openAgendaForm();
+document.getElementById('agendaFormTitle').textContent='✏️ Editar compromisso';
+document.getElementById('agId').value=i;document.getElementById('agDia').value=x.dia;
+document.getElementById('agHora').value=x.hora||'';document.getElementById('agTipo').value=x.tipo;
+document.getElementById('agNome').value=x.nome||'';document.getElementById('agObs').value=x.obs||'';}
+function saveAgenda(){const a=getAgenda();const id=document.getElementById('agId').value;
+const item={dia:document.getElementById('agDia').value,hora:document.getElementById('agHora').value,
+tipo:document.getElementById('agTipo').value,nome:document.getElementById('agNome').value.trim(),
+obs:document.getElementById('agObs').value.trim()};
+if(id==='')a.push(item);else a[Number(id)]=item;
+setAgenda(a);renderAgenda();closeAgendaForm();alert('Agenda salva! 📅🧸🌸');}
+function delAgenda(i){if(!confirm('Apagar esse compromisso da agenda?'))return;
+const a=getAgenda();a.splice(i,1);setAgenda(a);renderAgenda();}
+function restoreAgenda(){if(!confirm('Voltar para a agenda sugerida? Sua agenda atual será trocada.'))return;
+setAgenda(AGENDA_PADRAO.slice());renderAgenda();}
+renderAgenda();
 // instalar
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
 document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;}
