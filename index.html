@@ -38,7 +38,7 @@ canvas{width:100%;height:190px}
 .cover{box-shadow:0 14px 34px rgba(0,0,0,.35)}
 </style></head><body>
 <header><div class="deco">🧸🌼🧸🌸🧸</div>
-<img class="cover" id="coverImg" src="assets/caricatura.jpg" alt="Cell"><br>
+<img class="cover" id="coverImg" src="assets/capa-treino.jpg" alt="Cell"><br>
 <img class="avatar" id="avatarImg" src="assets/foto-cell-oculos.jpg" alt="Foto da Cell">
 <h1>Treino da Cell</h1><p class="sub">Força, saúde e carinho 🌷</p></header>
 <main>
@@ -176,7 +176,7 @@ img.src=URL.createObjectURL(f);}
 function applyPhotos(){const a=localStorage.getItem('treinoCell_avatar'),c=localStorage.getItem('treinoCell_cover');
 if(a)document.getElementById('avatarImg').src=a;if(c)document.getElementById('coverImg').src=c;}
 function restorePhotos(){localStorage.removeItem('treinoCell_avatar');localStorage.removeItem('treinoCell_cover');
-document.getElementById('avatarImg').src='assets/foto-cell-oculos.jpg';document.getElementById('coverImg').src='assets/caricatura.jpg';}
+document.getElementById('avatarImg').src='assets/foto-cell-oculos.jpg';document.getElementById('coverImg').src='assets/capa-treino.jpg';}
 applyPhotos();
 function addItem(key,ids){const vals=ids.map(id=>document.getElementById(id).value.trim());
 if(vals.some(v=>!v))return alert('Preencha todos os campos 🌸');
