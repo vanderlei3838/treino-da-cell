@@ -15,7 +15,7 @@ h2{color:#b3001b;margin:0 0 12px;font-size:28px}.btn{display:block;width:100%;bo
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.item{background:#fff0f2;border-radius:20px;padding:18px;text-align:center;font-weight:800;font-size:18px;cursor:pointer;border:2px solid transparent}
 .item:active{border-color:#d90429}.item .ic{font-size:42px;display:block;margin-bottom:8px}.hint{color:#b3001b;font-size:14px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #ffd6dd;display:flex;z-index:5}
-nav button{flex:1;background:none;border:0;padding:8px 2px 10px;font-size:13px;font-weight:700;color:#6b2430;cursor:pointer}
+nav button{flex:1;background:none;border:0;padding:8px 1px 10px;font-size:12px;font-weight:700;color:#6b2430;cursor:pointer}
 nav button span{display:block;font-size:24px}nav button.on{color:#d90429}
 section{display:none}section.on{display:block}
 input,select,textarea{width:100%;padding:14px;border:2px solid #ffc2cc;border-radius:14px;font-size:17px;margin:6px 0 12px}
@@ -67,6 +67,7 @@ header::before{content:"";position:absolute;inset:-40%;background:radial-gradien
 @keyframes cardGlow{0%,100%{box-shadow:0 6px 20px rgba(179,0,27,.08)}50%{box-shadow:0 8px 30px rgba(217,4,41,.20)}}
 .item{transition:transform .2s,box-shadow .2s}.item:active{box-shadow:0 0 20px rgba(217,4,41,.45)}
 h1{text-shadow:0 0 18px rgba(255,255,255,.65)}
+.waterCups{font-size:34px;letter-spacing:4px;text-align:center;margin:10px 0}.mealRow{display:flex;gap:8px;align-items:center}.mealRow input{flex:1}.checkDone{opacity:.65;text-decoration:line-through}.shopRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffe0e5}.shopRow span{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <header><div class="sparkles" aria-hidden="true"><i style="left:8%;top:70%;font-size:18px;animation-delay:0s">✦</i><i style="left:18%;top:85%;font-size:13px;animation-delay:1.2s">✦</i><i style="left:30%;top:60%;font-size:16px;animation-delay:2.4s">✦</i><i style="left:45%;top:88%;font-size:12px;animation-delay:0.6s">✦</i><i style="left:58%;top:66%;font-size:18px;animation-delay:1.8s">✦</i><i style="left:70%;top:84%;font-size:13px;animation-delay:3s">✦</i><i style="left:82%;top:62%;font-size:16px;animation-delay:0.9s">✦</i><i style="left:92%;top:80%;font-size:14px;animation-delay:2.1s">✦</i><i style="left:12%;top:35%;font-size:12px;animation-delay:3.4s">✦</i><i style="left:88%;top:30%;font-size:12px;animation-delay:1.5s">✦</i></div><div class="deco">🧸🌼🧸🌸🧸</div>
@@ -81,6 +82,7 @@ h1{text-shadow:0 0 18px rgba(255,255,255,.65)}
 <div class="card"><h2>🧸 Bem-vinda, Cell!</h2>
 <p>Seu treino organizado, com ursinhos e flores: musculação, cardio, alongamento, agenda da semana e seu progresso salvo no celular. 🌸</p>
 <button class="btn" onclick="go('treinos')">🏋️ Ver meus treinos</button>
+<button class="btn alt" onclick="go('nutricao')">🥗 Minha nutrição e dieta</button>
 <button class="btn alt" id="installBtn">Instalar aplicativo</button>
 <a class="btn alt" href="https://wa.me/5514997420543?text=Oi%20Cell!%20Quero%20saber%20do%20treino%20%F0%9F%A7%B8" target="_blank" rel="noopener">💬 Falar no WhatsApp</a></div>
 <div class="card"><p class="motiva" id="motiva"></p>
@@ -131,6 +133,39 @@ h1{text-shadow:0 0 18px rgba(255,255,255,.65)}
 <button class="btn" onclick="pickPhoto('cover')">🖼️ Trocar foto de capa</button>
 <button class="btn alt" onclick="restorePhotos()">↩️ Voltar fotos originais</button></div></section>
 
+
+<section id="nutricao"><div class="card"><h2>🥗 Minha Nutrição</h2>
+<p class="small">Sua dieta do seu jeito, Cell 🧸🌸 Monte as refeições, marque o que comeu, conte a água e monte a lista de compras. Tudo salvo no seu celular.</p>
+<h3>💧 Água de hoje</h3><div class="waterCups" id="waterCups"></div>
+<p class="small" style="text-align:center" id="waterText"></p>
+<div class="grid"><button class="btn" onclick="addWater(1)">➕ 1 copo 💧</button>
+<button class="btn alt" onclick="addWater(-1)">➖ Tirar copo</button></div>
+<button class="btn alt" onclick="resetWater()">↩️ Zerar água de hoje</button></div>
+
+<div class="card"><h2>🍽️ Refeições do dia</h2><div id="mealList"></div>
+<button class="btn alt" onclick="restoreMeals()">↩️ Voltar cardápio sugerido</button></div>
+
+<div class="card"><h2>📝 Registrar refeição</h2>
+<label>Qual refeição</label><select id="rTipo"><option>Café da manhã ☀️</option><option>Almoço 🍽️</option><option>Lanche da tarde 🍎</option><option>Jantar 🌙</option><option>Ceia 🧸</option><option>Outro 🌸</option></select>
+<label>O que comeu</label><input id="rOque" placeholder="Ex.: frango, arroz, salada...">
+<label>Horário</label><input type="time" id="rHora">
+<button class="btn" onclick="saveMealLog()">💾 Registrar</button>
+<div id="mealLogList"></div></div>
+
+<div class="card"><h2>🛒 Lista de compras</h2>
+<div class="mealRow"><input id="shopItem" placeholder="Ex.: ovos, frango, aveia..."><button class="btn" style="width:auto;margin:0" onclick="addShop()">➕</button></div>
+<div id="shopList"></div>
+<button class="btn alt" onclick="clearShopDone()">🧹 Limpar comprados</button></div>
+
+<div class="card"><h2>🌷 Dicas da Cell</h2><ul>
+<li>💧 Beba água ao longo do dia, não só no treino.</li>
+<li>🍗 Proteína em toda refeição ajuda o músculo a crescer: ovo, frango, peixe, iogurte.</li>
+<li>🍌 Antes do treino: banana, aveia ou pão com ovo dão energia.</li>
+<li>🥗 Depois do treino: refeição completa com proteína e carboidrato.</li>
+<li>😴 Dormir bem faz parte da dieta e do treino.</li>
+<li>🧸 Sem culpa: constância vale mais que perfeição.</li></ul>
+<p class="small">Dicas gerais de bem-estar, não substituem orientação de nutricionista 🌸</p></div></section>
+
 <section id="contato"><div class="card"><h2>📞 Contato</h2>
 <p><b>Cell</b> 🧸🌸<br>WhatsApp: (14) 99742-0543</p>
 <a class="btn" href="https://wa.me/5514997420543?text=Oi%20Cell!%20Quero%20saber%20do%20treino%20%F0%9F%A7%B8" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
@@ -148,6 +183,7 @@ h1{text-shadow:0 0 18px rgba(255,255,255,.65)}
 <button data-s="treinos" onclick="go('treinos')"><span>🏋️</span>Treinos</button>
 <button data-s="agenda" onclick="go('agenda')"><span>📅</span>Agenda</button>
 <button data-s="progresso" onclick="go('progresso')"><span>📈</span>Progresso</button>
+<button data-s="nutricao" onclick="go('nutricao')"><span>🥗</span>Nutrição</button>
 <button data-s="contato" onclick="go('contato')"><span>📞</span>Contato</button>
 </nav>
 <script>
@@ -174,7 +210,46 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dat
 const store=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('treinoCell_'+k)||'[]'):localStorage.setItem('treinoCell_'+k,JSON.stringify(v));
 function renderProgress(){const p=store('progresso');
 document.getElementById('progressList').innerHTML=p.length?'<table><tr><th>Data</th><th>Peso</th><th>Cintura</th><th>Quadril</th><th></th></tr>'+p.map((x,i)=>`<tr><td>${x.data||''}</td><td>${x.peso||''} kg</td><td>${x.cintura||''} cm</td><td>${x.quadril||''} cm</td><td><button onclick="delProgress(${i})">🗑️</button></td></tr>`).join('')+'</table>':'<p class="small">Nenhum registro ainda. Salve o primeiro! 🌸</p>';}
-function saveProgress(){const p=store('progresso');p.push({data:document.getElementById('pData').value,peso:document.getElementById('pPeso').value,cintura:document.getElementById('pCintura').value,quadril:document.getElementById('pQuadril').value});store('progresso',p);renderProgress();alert('Progresso salvo! 🧸🌸');}
+function saveProgress(){const p=store('progresso');p.push({data:document.getElementById('pData').value,peso:document.getElementById('pPeso').value,cintura:document.getElementById('pCintura').value,quadril:document.getElementById('pQuadril').value});store('progresso',p);renderProgress();
+// nutrição
+const MEALS_SUGERIDAS=[
+{ic:'☀️',nome:'Café da manhã',hora:'07:00',oque:'Ovos mexidos, aveia com banana e café'},
+{ic:'🍽️',nome:'Almoço',hora:'12:00',oque:'Frango grelhado, arroz, feijão e salada'},
+{ic:'🍎',nome:'Lanche da tarde',hora:'16:00',oque:'Iogurte natural com frutas ou castanhas'},
+{ic:'🌙',nome:'Jantar',hora:'19:30',oque:'Peixe ou frango, legumes e batata-doce'},
+{ic:'🧸',nome:'Ceia',hora:'22:00',oque:'Chá e iogurte ou leite morno'}];
+const SHOP_SUGERIDA=['Ovos','Frango','Aveia','Banana','Arroz','Feijão','Batata-doce','Iogurte natural','Salada e legumes'];
+function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function getMeals(){let m=store('nutricao_refeicoes');if(!Array.isArray(m)||!m.length){m=MEALS_SUGERIDAS.map(x=>({...x,feito:false}));store('nutricao_refeicoes',m)}return m}
+function renderMeals(){const m=getMeals();
+document.getElementById('mealList').innerHTML=m.map((x,i)=>`<div class="card" style="margin:10px 0"><h3>${x.ic} ${esc(x.nome)}</h3>
+<label>Horário</label><input type="time" value="${esc(x.hora)}" onchange="editMeal(${i},'hora',this.value)">
+<label>Cardápio (edite do seu jeito)</label><textarea rows="2" onchange="editMeal(${i},'oque',this.value)">${esc(x.oque)}</textarea>
+<button class="btn ${x.feito?'alt':''}" onclick="toggleMeal(${i})">${x.feito?'✅ Comi! (toque para desmarcar)':'🍽️ Marcar que comi'}</button></div>`).join('')}
+function editMeal(i,campo,valor){const m=getMeals();m[i][campo]=valor;store('nutricao_refeicoes',m)}
+function toggleMeal(i){const m=getMeals();m[i].feito=!m[i].feito;store('nutricao_refeicoes',m);renderMeals()}
+function restoreMeals(){if(confirm('Voltar ao cardápio sugerido? Suas edições serão apagadas.')){store('nutricao_refeicoes',MEALS_SUGERIDAS.map(x=>({...x,feito:false})));renderMeals()}}
+function getWater(){const w=JSON.parse(localStorage.getItem('treinoCell_nutricao_agua')||'{}');return w.data===todayKey()?w.copos||0:0}
+function renderWater(){const c=getWater();let cups='';for(let i=0;i<8;i++)cups+=i<c?'💧':'🤍';
+document.getElementById('waterCups').textContent=cups;
+document.getElementById('waterText').textContent=c+' de 8 copos hoje'+(c>=8?' — meta batida, Cell! 🎉🌸':' — bora hidratar 🧸')}
+function addWater(n){const c=Math.max(0,Math.min(20,getWater()+n));localStorage.setItem('treinoCell_nutricao_agua',JSON.stringify({data:todayKey(),copos:c}));renderWater()}
+function resetWater(){localStorage.setItem('treinoCell_nutricao_agua',JSON.stringify({data:todayKey(),copos:0}));renderWater()}
+function renderMealLog(){const l=store('nutricao_registros');
+document.getElementById('mealLogList').innerHTML=l.length?'<h3>🌸 Registradas</h3>'+l.slice().reverse().map((x,ri)=>{const i=l.length-1-ri;return `<div class="shopRow"><span><b>${esc(x.tipo)}</b> ${esc(x.hora||'')}<br>${esc(x.oque)}<br><small>${esc(x.data||'')}</small></span><button onclick="delMealLog(${i})">🗑️</button></div>`}).join(''):'<p class="small">Nenhuma refeição registrada ainda 🧸</p>'}
+function saveMealLog(){const oque=document.getElementById('rOque').value.trim();if(!oque){alert('Escreva o que você comeu 🌸');return}
+const l=store('nutricao_registros');l.push({tipo:document.getElementById('rTipo').value,oque,hora:document.getElementById('rHora').value,data:todayKey()});store('nutricao_registros',l);document.getElementById('rOque').value='';renderMealLog();alert('Refeição registrada! 🧸🌸')}
+function delMealLog(i){const l=store('nutricao_registros');l.splice(i,1);store('nutricao_registros',l);renderMealLog()}
+function getShop(){let sh=store('nutricao_compras');if(!Array.isArray(sh)||!sh.length){sh=SHOP_SUGERIDA.map(nome=>({nome,comprado:false}));store('nutricao_compras',sh)}return sh}
+function renderShop(){const sh=getShop();
+document.getElementById('shopList').innerHTML=sh.length?sh.map((x,i)=>`<div class="shopRow"><input type="checkbox" ${x.comprado?'checked':''} onchange="toggleShop(${i})" style="width:26px;height:26px"><span class="${x.comprado?'checkDone':''}">${esc(x.nome)}</span><button onclick="delShop(${i})">🗑️</button></div>`).join(''):'<p class="small">Lista vazia 🛒</p>'}
+function addShop(){const nome=document.getElementById('shopItem').value.trim();if(!nome)return;const sh=getShop();sh.push({nome,comprado:false});store('nutricao_compras',sh);document.getElementById('shopItem').value='';renderShop()}
+function toggleShop(i){const sh=getShop();sh[i].comprado=!sh[i].comprado;store('nutricao_compras',sh);renderShop()}
+function delShop(i){const sh=getShop();sh.splice(i,1);store('nutricao_compras',sh);renderShop()}
+function clearShopDone(){store('nutricao_compras',getShop().filter(x=>!x.comprado));renderShop()}
+renderMeals();renderWater();renderMealLog();renderShop();
+alert('Progresso salvo! 🧸🌸');}
 function delProgress(i){const p=store('progresso');p.splice(i,1);store('progresso',p);renderProgress();}
 renderProgress();
 function pickPhoto(kind){const input=document.getElementById(kind==='avatar'?'fileAvatar':'fileCover');if(input)input.click();}
