@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treino da Cell</title><meta name="theme-color" content="#b3001b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff5f6;color:#3a0a12;padding-bottom:92px}
+header{background:linear-gradient(160deg,#d90429,#8f0016);color:#fff;text-align:center;padding:18px 16px 26px;border-radius:0 0 32px 32px}
+.deco{font-size:26px;letter-spacing:14px}.cover{width:min(92vw,420px);aspect-ratio:1;object-fit:cover;border-radius:26px;border:5px solid #fff;margin-top:10px}
+.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;border:5px solid #fff;margin-top:-56px;position:relative;background:#fff}
+h1{margin:8px 0 4px;font-size:38px}.sub{margin:0;font-size:18px}
+main{max-width:720px;margin:auto;padding:16px}.card{background:#fff;border:2px solid #ffd6dd;border-radius:24px;padding:20px;margin:16px 0;box-shadow:0 6px 20px rgba(179,0,27,.08)}
+h2{color:#b3001b;margin:0 0 12px;font-size:28px}.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-size:19px;font-weight:800;background:#d90429;color:#fff;text-align:center;text-decoration:none;margin:10px 0;cursor:pointer}
+.btn.alt{background:#fff;color:#b3001b;border:2px solid #d90429}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.item{background:#fff0f2;border-radius:20px;padding:18px;text-align:center;font-weight:800;font-size:18px;cursor:pointer;border:2px solid transparent}
+.item:active{border-color:#d90429}.item .ic{font-size:42px;display:block;margin-bottom:8px}.hint{color:#b3001b;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #ffd6dd;display:flex;z-index:5}
+nav button{flex:1;background:none;border:0;padding:8px 2px 10px;font-size:13px;font-weight:700;color:#6b2430;cursor:pointer}
+nav button span{display:block;font-size:24px}nav button.on{color:#d90429}
+section{display:none}section.on{display:block}
+input,select{width:100%;padding:14px;border:2px solid #ffc2cc;border-radius:14px;font-size:17px;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ffe0e5;text-align:left}
+.modal{display:none;position:fixed;inset:0;background:rgba(60,0,10,.55);z-index:9;padding:18px;overflow:auto}.modal.on{display:block}
+.modal .box{background:#fff;border-radius:26px;max-width:560px;margin:30px auto;padding:24px}
+li{margin:8px 0;font-size:17px}.small{font-size:14px;color:#7a3542}
+</style></head><body>
+<header><div class="deco">🧸🌼🧸🌸🧸</div>
+<img class="cover" id="coverImg" src="assets/caricatura.jpg" alt="Cell"><br>
+<img class="avatar" id="avatarImg" src="assets/foto-cell-oculos.jpg" alt="Foto da Cell">
+<h1>Treino da Cell</h1><p class="sub">Força, saúde e carinho 🌷</p></header>
+<main>
+<section id="inicio" class="on">
+<div class="card"><h2>🧸 Bem-vinda, Cell!</h2>
+<p>Seu treino organizado, com ursinhos e flores: musculação, cardio, alongamento, agenda da semana e seu progresso salvo no celular. 🌸</p>
+<button class="btn" onclick="go('treinos')">🏋️ Ver meus treinos</button>
+<button class="btn alt" id="installBtn">Instalar aplicativo</button>
+<a class="btn alt" href="https://wa.me/5514997420543?text=Oi%20Cell!%20Quero%20saber%20do%20treino%20%F0%9F%A7%B8" target="_blank" rel="noopener">💬 Falar no WhatsApp</a></div>
+<div class="card"><h2>🌸 Treinos em destaque</h2><div class="grid" id="destaques"></div></div>
+</section>
+
+<section id="treinos"><div class="card"><h2>🌸 Meus Treinos</h2><div class="grid" id="listaTreinos"></div></div></section>
+
+<section id="agenda"><div class="card"><h2>📅 Agenda semanal</h2>
+<table><tr><th>Dia</th><th>Treino</th></tr>
+<tr><td>Segunda</td><td>Treino A — Pernas e glúteos 🍑</td></tr>
+<tr><td>Terça</td><td>Cardio + abdômen 🔥</td></tr>
+<tr><td>Quarta</td><td>Treino B — Costas e bíceps 💪</td></tr>
+<tr><td>Quinta</td><td>Alongamento e mobilidade 🌼</td></tr>
+<tr><td>Sexta</td><td>Treino C — Peito, ombros e tríceps 🌸</td></tr>
+<tr><td>Sábado</td><td>Cardio leve / caminhada 🚶‍♀️</td></tr>
+<tr><td>Domingo</td><td>Descanso 🧸</td></tr></table></div></section>
+
+<section id="progresso"><div class="card"><h2>📈 Meu progresso</h2>
+<label>Data</label><input type="date" id="pData">
+<label>Peso (kg)</label><input type="number" step="0.1" id="pPeso" placeholder="Ex.: 62,5">
+<label>Cintura (cm)</label><input type="number" step="0.1" id="pCintura">
+<label>Quadril (cm)</label><input type="number" step="0.1" id="pQuadril">
+<button class="btn" onclick="saveProgress()">Salvar progresso 🌸</button>
+<div id="progressList"></div></div></section>
+
+<section id="contato"><div class="card"><h2>📞 Contato</h2>
+<p><b>Cell</b> 🧸🌸<br>WhatsApp: (14) 99742-0543</p>
+<a class="btn" href="https://wa.me/5514997420543?text=Oi%20Cell!%20Quero%20saber%20do%20treino%20%F0%9F%A7%B8" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
+<button class="btn alt" onclick="go('inicio')">Instalar aplicativo</button></div></section>
+
+<section id="admin"><div class="card"><h2>🔐 Administração</h2>
+<div id="pinBox"><p>Digite o PIN para entrar.</p>
+<input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="PIN">
+<button class="btn" onclick="enterAdmin()">Entrar</button>
+<p class="small">Primeira entrada: PIN 1234. Depois crie o seu em Trocar PIN.</p></div>
+<div id="adminBox" style="display:none">
+<h3>🔐 Trocar PIN</h3>
+<input type="password" inputmode="numeric" maxlength="4" id="newPin" placeholder="Novo PIN (4 números)">
+<input type="password" inputmode="numeric" maxlength="4" id="newPin2" placeholder="Confirme o novo PIN">
+<button class="btn" onclick="changePin()">Salvar novo PIN</button>
+<p class="small">Se esquecer o PIN novo, limpar os dados do site no navegador volta o PIN para 1234 (apaga também os dados salvos no aparelho).</p>
+<h3>📷 Trocar fotos</h3>
+<label>Foto de perfil (redondinha)</label><input type="file" accept="image/*" onchange="changePhoto(event,'avatar')">
+<label>Foto de capa</label><input type="file" accept="image/*" onchange="changePhoto(event,'cover')">
+<button class="btn alt" onclick="restorePhotos()">Voltar fotos originais</button>
+<h3>🧸 Alunos / Clientes</h3><div id="admClientes"></div>
+<input id="cliNome" placeholder="Nome"><input id="cliTel" placeholder="WhatsApp">
+<button class="btn" onclick="addItem('clientes',['cliNome','cliTel'])">Adicionar aluno</button>
+<h3>📅 Agenda</h3><div id="admAgenda"></div>
+<input type="date" id="agData"><input id="agTxt" placeholder="Compromisso / treino">
+<button class="btn" onclick="addItem('agenda',['agData','agTxt'])">Adicionar na agenda</button>
+<h3>💰 Financeiro</h3><div id="admFin"></div>
+<select id="finTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
+<input id="finTxt" placeholder="Descrição"><input type="number" step="0.01" id="finVal" placeholder="Valor R$">
+<button class="btn" onclick="addItem('financeiro',['finTipo','finTxt','finVal'])">Lançar</button>
+<h3>📦 Estoque</h3><div id="admEst"></div>
+<input id="estNome" placeholder="Item (ex.: whey, garrafa)"><input type="number" id="estQtd" placeholder="Quantidade">
+<button class="btn" onclick="addItem('estoque',['estNome','estQtd'])">Adicionar item</button>
+<h3>📊 Relatórios</h3><div id="admRel"></div>
+</div></div></section>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box">
+<h2 id="mTitle"></h2><div id="mBody"></div>
+<a class="btn" id="mWhats" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
+<button class="btn alt" onclick="closeModal()">← Voltar</button></div></div>
+
+<nav>
+<button class="on" data-s="inicio" onclick="go('inicio')"><span>🏠</span>Início</button>
+<button data-s="treinos" onclick="go('treinos')"><span>🏋️</span>Treinos</button>
+<button data-s="agenda" onclick="go('agenda')"><span>📅</span>Agenda</button>
+<button data-s="progresso" onclick="go('progresso')"><span>📈</span>Progresso</button>
+<button data-s="contato" onclick="go('contato')"><span>📞</span>Contato</button>
+<button data-s="admin" onclick="go('admin')"><span>🔐</span>Administração</button>
+</nav>
+<script>
+const TREINOS=[
+{id:'a',ic:'🍑',nome:'Treino A — Pernas e glúteos',ex:['Agachamento livre — 4x12','Leg press — 4x12','Cadeira extensora — 3x15','Mesa flexora — 3x12','Elevação pélvica — 4x12','Panturrilha em pé — 4x15']},
+{id:'b',ic:'💪',nome:'Treino B — Costas e bíceps',ex:['Puxada frontal — 4x12','Remada baixa — 4x12','Remada unilateral — 3x10 cada lado','Rosca direta — 3x12','Rosca martelo — 3x12','Prancha — 3x40 segundos']},
+{id:'c',ic:'🌸',nome:'Treino C — Peito, ombros e tríceps',ex:['Supino reto — 4x10','Crucifixo — 3x12','Desenvolvimento de ombros — 4x10','Elevação lateral — 3x15','Tríceps na polia — 3x12','Tríceps testa — 3x10']},
+{id:'cardio',ic:'🔥',nome:'Cardio',ex:['Esteira inclinada — 25 minutos','Bicicleta — 15 minutos','Escada — 10 minutos','Finalizar com respiração e água 💧']},
+{id:'along',ic:'🌼',nome:'Alongamento e mobilidade',ex:['Alongamento de pernas — 30s cada','Alongamento de costas — 30s','Mobilidade de quadril — 2x10','Mobilidade de ombros — 2x10','Respiração profunda — 2 minutos']},
+{id:'abd',ic:'🧸',nome:'Abdômen',ex:['Abdominal supra — 3x15','Abdominal infra — 3x12','Prancha — 3x40 segundos','Oblíquos — 3x12 cada lado']}];
+function card(t){return `<div class="item" onclick="openTreino('${t.id}')"><span class="ic">${t.ic}</span>${t.nome}<br><span class="hint">Toque para ver 🌸</span></div>`}
+document.getElementById('listaTreinos').innerHTML=TREINOS.map(card).join('');
+document.getElementById('destaques').innerHTML=TREINOS.slice(0,4).map(card).join('');
+function openTreino(id){const t=TREINOS.find(x=>x.id===id);
+document.getElementById('mTitle').textContent=t.ic+' '+t.nome;
+document.getElementById('mBody').innerHTML='<p>🧸🌸 Faça com carinho, respeitando seu corpo:</p><ul>'+t.ex.map(e=>'<li>'+e+'</li>').join('')+'</ul><p class="small">Descanse 45–60s entre as séries e hidrate-se 💧</p>';
+document.getElementById('mWhats').href='https://wa.me/5514997420543?text='+encodeURIComponent('Oi Cell! Quero saber do '+t.nome+' 🧸');
+document.getElementById('modal').classList.add('on');}
+function closeModal(){document.getElementById('modal').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function go(s){document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===s));
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));window.scrollTo(0,0);}
+// progresso
+const store=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('treinoCell_'+k)||'[]'):localStorage.setItem('treinoCell_'+k,JSON.stringify(v));
+function renderProgress(){const p=store('progresso');
+document.getElementById('progressList').innerHTML=p.length?'<table><tr><th>Data</th><th>Peso</th><th>Cintura</th><th>Quadril</th><th></th></tr>'+p.map((x,i)=>`<tr><td>${x.data||''}</td><td>${x.peso||''} kg</td><td>${x.cintura||''} cm</td><td>${x.quadril||''} cm</td><td><button onclick="delProgress(${i})">🗑️</button></td></tr>`).join('')+'</table>':'<p class="small">Nenhum registro ainda. Salve o primeiro! 🌸</p>';}
+function saveProgress(){const p=store('progresso');p.push({data:document.getElementById('pData').value,peso:document.getElementById('pPeso').value,cintura:document.getElementById('pCintura').value,quadril:document.getElementById('pQuadril').value});store('progresso',p);renderProgress();alert('Progresso salvo! 🧸🌸');}
+function delProgress(i){const p=store('progresso');p.splice(i,1);store('progresso',p);renderProgress();}
+renderProgress();
+// admin
+function currentPin(){return localStorage.getItem('treinoCell_pin')||'1234'}
+function enterAdmin(){if(document.getElementById('pinInput').value===currentPin()){
+document.getElementById('pinBox').style.display='none';document.getElementById('adminBox').style.display='block';renderAdmin();}
+else alert('PIN incorreto 🌸');}
+function changePin(){const a=document.getElementById('newPin').value,b=document.getElementById('newPin2').value;
+if(!/^\d{4}$/.test(a))return alert('PIN precisa ter 4 números.');
+if(a!==b)return alert('Os PINs não conferem.');
+localStorage.setItem('treinoCell_pin',a);alert('PIN novo salvo! 🔐');}
+function changePhoto(ev,kind){const f=ev.target.files[0];if(!f)return;const img=new Image();
+img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,900/Math.max(img.width,img.height));
+c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+const url=c.toDataURL('image/jpeg',.85);localStorage.setItem('treinoCell_'+kind,url);applyPhotos();alert('Foto trocada! 📷🌸');};
+img.src=URL.createObjectURL(f);}
+function applyPhotos(){const a=localStorage.getItem('treinoCell_avatar'),c=localStorage.getItem('treinoCell_cover');
+if(a)document.getElementById('avatarImg').src=a;if(c)document.getElementById('coverImg').src=c;}
+function restorePhotos(){localStorage.removeItem('treinoCell_avatar');localStorage.removeItem('treinoCell_cover');
+document.getElementById('avatarImg').src='assets/foto-cell-oculos.jpg';document.getElementById('coverImg').src='assets/caricatura.jpg';}
+applyPhotos();
+function addItem(key,ids){const vals=ids.map(id=>document.getElementById(id).value.trim());
+if(vals.some(v=>!v))return alert('Preencha todos os campos 🌸');
+const arr=store(key);arr.push(vals);store(key,arr);ids.forEach(id=>document.getElementById(id).value='');renderAdmin();}
+function delItem(key,i){const arr=store(key);arr.splice(i,1);store(key,arr);renderAdmin();}
+function listHtml(key){const arr=store(key);return arr.length?'<table>'+arr.map((x,i)=>'<tr>'+x.map(v=>'<td>'+v+'</td>').join('')+`<td><button onclick="delItem('${key}',${i})">🗑️</button></td></tr>`).join('')+'</table>':'<p class="small">Nada aqui ainda 🌸</p>';}
+function renderAdmin(){
+document.getElementById('admClientes').innerHTML=listHtml('clientes');
+document.getElementById('admAgenda').innerHTML=listHtml('agenda');
+document.getElementById('admFin').innerHTML=listHtml('financeiro');
+document.getElementById('admEst').innerHTML=listHtml('estoque');
+const fin=store('financeiro');let saldo=0;fin.forEach(x=>{const v=parseFloat(x[2])||0;saldo+=x[0]==='entrada'?v:-v;});
+document.getElementById('admRel').innerHTML=`<p>Alunos: <b>${store('clientes').length}</b> 🧸<br>Compromissos: <b>${store('agenda').length}</b> 📅<br>Itens em estoque: <b>${store('estoque').length}</b> 📦<br>Saldo financeiro: <b>R$ ${saldo.toFixed(2).replace('.',',')}</b> 💰<br>Registros de progresso: <b>${store('progresso').length}</b> 📈</p>`;}
+// instalar
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;}
+else alert('Para instalar: toque nos ⋮ do navegador e escolha "Instalar aplicativo" / "Adicionar à tela inicial" 🌸');};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
