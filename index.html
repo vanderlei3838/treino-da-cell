@@ -44,9 +44,33 @@ canvas{width:100%;height:190px}
 .avatarBadge{right:-4px;bottom:2px;padding:7px 10px;font-size:14px}
 .photoHint{margin:10px 0 0;font-size:16px;font-weight:800}
 .hiddenFile{display:none!important}
+
+/* ✨ Luz premium */
+header{position:relative;overflow:hidden;background:linear-gradient(160deg,#e01138,#8f0016)}
+header::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.45),transparent 45%);animation:glowPulse 4s ease-in-out infinite;pointer-events:none}
+@keyframes glowPulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.sparkles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sparkles i{position:absolute;font-style:normal;color:#fff;text-shadow:0 0 10px #ffd6dd,0 0 20px #ff8fa3;animation:sparkFloat 5s ease-in-out infinite;opacity:0}
+@keyframes sparkFloat{0%{transform:translateY(24px) scale(.6) rotate(0);opacity:0}25%{opacity:1}60%{opacity:.9}100%{transform:translateY(-90px) scale(1.15) rotate(40deg);opacity:0}}
+.coverWrap{overflow:hidden;border-radius:26px;line-height:0}
+.coverWrap::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:shineSweep 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes shineSweep{0%,55%{left:-60%}85%,100%{left:120%}}
+.cover{box-shadow:0 0 0 3px rgba(255,255,255,.65),0 0 34px rgba(255,120,150,.75),0 16px 36px rgba(0,0,0,.35)}
+.avatarWrap::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,#fff,#ff8fa3,#d90429,#ffd6dd,#fff);animation:ringSpin 5s linear infinite;filter:drop-shadow(0 0 14px rgba(255,140,165,.95))}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+.avatarWrap .avatar{position:relative;z-index:1;border-color:transparent}
+.avatarBadge{z-index:2}
+.btn{position:relative;overflow:hidden;box-shadow:0 0 18px rgba(217,4,41,.38);animation:btnGlow 2.8s ease-in-out infinite}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:shineSweep 4.5s ease-in-out infinite}
+@keyframes btnGlow{0%,100%{box-shadow:0 0 12px rgba(217,4,41,.30)}50%{box-shadow:0 0 26px rgba(217,4,41,.62)}}
+.card{animation:cardGlow 5s ease-in-out infinite}
+@keyframes cardGlow{0%,100%{box-shadow:0 6px 20px rgba(179,0,27,.08)}50%{box-shadow:0 8px 30px rgba(217,4,41,.20)}}
+.item{transition:transform .2s,box-shadow .2s}.item:active{box-shadow:0 0 20px rgba(217,4,41,.45)}
+h1{text-shadow:0 0 18px rgba(255,255,255,.65)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<header><div class="deco">🧸🌼🧸🌸🧸</div>
-<div class="photoWrap" onclick="pickPhoto('cover')" role="button" aria-label="Trocar foto de capa" title="Toque para trocar a foto de capa"><img class="cover" id="coverImg" src="assets/capa-treino.jpg" alt="Cell"><span class="photoBadge">📷 Trocar capa</span></div><br>
+<header><div class="sparkles" aria-hidden="true"><i style="left:8%;top:70%;font-size:18px;animation-delay:0s">✦</i><i style="left:18%;top:85%;font-size:13px;animation-delay:1.2s">✦</i><i style="left:30%;top:60%;font-size:16px;animation-delay:2.4s">✦</i><i style="left:45%;top:88%;font-size:12px;animation-delay:0.6s">✦</i><i style="left:58%;top:66%;font-size:18px;animation-delay:1.8s">✦</i><i style="left:70%;top:84%;font-size:13px;animation-delay:3s">✦</i><i style="left:82%;top:62%;font-size:16px;animation-delay:0.9s">✦</i><i style="left:92%;top:80%;font-size:14px;animation-delay:2.1s">✦</i><i style="left:12%;top:35%;font-size:12px;animation-delay:3.4s">✦</i><i style="left:88%;top:30%;font-size:12px;animation-delay:1.5s">✦</i></div><div class="deco">🧸🌼🧸🌸🧸</div>
+<div class="photoWrap coverWrap" onclick="pickPhoto('cover')" role="button" aria-label="Trocar foto de capa" title="Toque para trocar a foto de capa"><img class="cover" id="coverImg" src="assets/capa-treino.jpg" alt="Cell"><span class="photoBadge">📷 Trocar capa</span></div><br>
 <div class="photoWrap avatarWrap" onclick="pickPhoto('avatar')" role="button" aria-label="Trocar foto do perfil" title="Toque para trocar a foto do perfil"><img class="avatar" id="avatarImg" src="assets/foto-cell-oculos.jpg" alt="Foto da Cell"><span class="photoBadge avatarBadge">📷</span></div>
 <input class="hiddenFile" type="file" id="fileAvatar" accept="image/*" onchange="changePhoto(event,'avatar')">
 <input class="hiddenFile" type="file" id="fileCover" accept="image/*" onchange="changePhoto(event,'cover')">
