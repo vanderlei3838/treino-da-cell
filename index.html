@@ -23,6 +23,19 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 .modal{display:none;position:fixed;inset:0;background:rgba(60,0,10,.55);z-index:9;padding:18px;overflow:auto}.modal.on{display:block}
 .modal .box{background:#fff;border-radius:26px;max-width:560px;margin:30px auto;padding:24px}
 li{margin:8px 0;font-size:17px}.small{font-size:14px;color:#7a3542}
+.rings{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.ring{width:118px;text-align:center;font-weight:800}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .bg{stroke:#ffe0e5}.ring .fg{stroke:#d90429;transition:stroke-dashoffset 1.2s ease}
+.ring .num{font-size:26px;color:#b3001b;margin-top:-78px;height:52px}
+.streak{font-size:30px;font-weight:900;color:#b3001b;text-align:center}
+.timer{font-size:56px;font-weight:900;text-align:center;color:#b3001b;font-variant-numeric:tabular-nums}
+.motiva{font-size:21px;font-weight:800;text-align:center;color:#8f0016}
+.excheck{display:flex;gap:10px;align-items:center;background:#fff0f2;border-radius:14px;padding:12px;margin:8px 0;font-size:17px;cursor:pointer}
+.excheck.done{opacity:.55;text-decoration:line-through}.excheck input{width:26px;height:26px;margin:0}
+canvas{width:100%;height:190px}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.deco{animation:floaty 3s ease-in-out infinite}
+.cover{box-shadow:0 14px 34px rgba(0,0,0,.35)}
 </style></head><body>
 <header><div class="deco">🧸🌼🧸🌸🧸</div>
 <img class="cover" id="coverImg" src="assets/caricatura.jpg" alt="Cell"><br>
@@ -35,6 +48,17 @@ li{margin:8px 0;font-size:17px}.small{font-size:14px;color:#7a3542}
 <button class="btn" onclick="go('treinos')">🏋️ Ver meus treinos</button>
 <button class="btn alt" id="installBtn">Instalar aplicativo</button>
 <a class="btn alt" href="https://wa.me/5514997420543?text=Oi%20Cell!%20Quero%20saber%20do%20treino%20%F0%9F%A7%B8" target="_blank" rel="noopener">💬 Falar no WhatsApp</a></div>
+<div class="card"><p class="motiva" id="motiva"></p>
+<div class="streak" id="streakBox">🔥 0 dias de sequência</div>
+<div class="rings" id="rings"></div>
+<button class="btn" onclick="markToday()">✅ Treinei hoje!</button></div>
+<div class="card"><h2>⏱️ Cronômetro de descanso</h2>
+<div class="timer" id="timer">01:00</div>
+<div class="grid">
+<button class="btn" onclick="startTimer(45)">45s</button>
+<button class="btn" onclick="startTimer(60)">60s</button>
+<button class="btn" onclick="startTimer(90)">90s</button>
+<button class="btn alt" onclick="stopTimer()">Parar</button></div></div>
 <div class="card"><h2>🌸 Treinos em destaque</h2><div class="grid" id="destaques"></div></div>
 </section>
 
@@ -56,7 +80,7 @@ li{margin:8px 0;font-size:17px}.small{font-size:14px;color:#7a3542}
 <label>Cintura (cm)</label><input type="number" step="0.1" id="pCintura">
 <label>Quadril (cm)</label><input type="number" step="0.1" id="pQuadril">
 <button class="btn" onclick="saveProgress()">Salvar progresso 🌸</button>
-<div id="progressList"></div></div></section>
+<canvas id="chart" width="640" height="190"></canvas><div id="progressList"></div></div></section>
 
 <section id="contato"><div class="card"><h2>📞 Contato</h2>
 <p><b>Cell</b> 🧸🌸<br>WhatsApp: (14) 99742-0543</p>
@@ -166,6 +190,47 @@ document.getElementById('admFin').innerHTML=listHtml('financeiro');
 document.getElementById('admEst').innerHTML=listHtml('estoque');
 const fin=store('financeiro');let saldo=0;fin.forEach(x=>{const v=parseFloat(x[2])||0;saldo+=x[0]==='entrada'?v:-v;});
 document.getElementById('admRel').innerHTML=`<p>Alunos: <b>${store('clientes').length}</b> 🧸<br>Compromissos: <b>${store('agenda').length}</b> 📅<br>Itens em estoque: <b>${store('estoque').length}</b> 📦<br>Saldo financeiro: <b>R$ ${saldo.toFixed(2).replace('.',',')}</b> 💰<br>Registros de progresso: <b>${store('progresso').length}</b> 📈</p>`;}
+
+// WOW academia
+const FRASES=['Você é mais forte do que imagina, Cell! 🧸💪','Um treino de cada vez, um dia de cada vez 🌸','Seu corpo agradece cada gota de suor 🔥','Disciplina é amor-próprio em ação 🌷','Hoje você vence a preguiça, amanhã colhe o resultado! 🏆'];
+document.getElementById('motiva').textContent=FRASES[new Date().getDate()%FRASES.length];
+function ring(label,pct,txt){const c=2*Math.PI*48;return `<div class="ring"><svg width="118" height="118"><circle class="bg" cx="59" cy="59" r="48"/><circle class="fg" cx="59" cy="59" r="48" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,pct))}"/></svg><div class="num">${txt}</div>${label}</div>`}
+function renderWow(){const days=store('treinados');const hoje=new Date().toISOString().slice(0,10);
+let streak=0;let d=new Date();if(!days.includes(hoje))d.setDate(d.getDate()-1);
+while(days.includes(d.toISOString().slice(0,10))){streak++;d.setDate(d.getDate()-1);}
+document.getElementById('streakBox').textContent='🔥 '+streak+(streak===1?' dia':' dias')+' de sequência';
+const semana=days.filter(x=>(Date.now()-new Date(x))/864e5<7).length;
+const checks=Object.keys(JSON.parse(localStorage.getItem('treinoCell_checks')||'{}')).length;
+document.getElementById('rings').innerHTML=
+ring('Semana 🌸',semana/5,semana+'/5')+ring('Sequência 🔥',streak/7,streak)+ring('Exercícios ✅',checks/30,checks);}
+function markToday(){const days=store('treinados');const hoje=new Date().toISOString().slice(0,10);
+if(!days.includes(hoje)){days.push(hoje);store('treinados',days);}renderWow();alert('Treino de hoje marcado! 🔥🧸🌸');}
+let timerInt=null;
+function startTimer(sec){stopTimer();let left=sec;const el=document.getElementById('timer');
+const show=()=>el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');show();
+timerInt=setInterval(()=>{left--;show();if(left<=0){stopTimer();el.textContent='🔥 BORA!';if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000);}
+function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;}
+function drawChart(){const cv=document.getElementById('chart');if(!cv)return;const ctx=cv.getContext('2d');
+ctx.clearRect(0,0,640,190);const p=store('progresso').filter(x=>x.peso);
+ctx.strokeStyle='#ffd6dd';ctx.lineWidth=2;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(30,i*45);ctx.lineTo(620,i*45);ctx.stroke();}
+if(p.length<2){ctx.fillStyle='#b3001b';ctx.font='bold 20px system-ui';ctx.fillText('📈 Salve 2 pesos para ver seu gráfico 🌸',90,100);return;}
+const vals=p.map(x=>parseFloat(String(x.peso).replace(',','.')));const mn=Math.min(...vals)-1,mx=Math.max(...vals)+1;
+ctx.strokeStyle='#d90429';ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
+vals.forEach((v,i)=>{const x=40+i*(560/(vals.length-1)),y=165-((v-mn)/(mx-mn))*140;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+ctx.stroke();ctx.fillStyle='#d90429';
+vals.forEach((v,i)=>{const x=40+i*(560/(vals.length-1)),y=165-((v-mn)/(mx-mn))*140;
+ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.font='bold 17px system-ui';ctx.fillText(v+'kg',x-18,y-14);});}
+const _rp=renderProgress;renderProgress=function(){_rp();drawChart();};renderProgress();renderWow();
+// check exercícios no modal
+const _open=openTreino;openTreino=function(id){_open(id);const t=TREINOS.find(x=>x.id===id);
+const checks=JSON.parse(localStorage.getItem('treinoCell_checks')||'{}');
+document.getElementById('mBody').innerHTML='<p>🧸🌸 Marque cada exercício feito:</p>'+t.ex.map((e,i)=>{
+const k=id+'_'+i;return `<label class="excheck ${checks[k]?'done':''}"><input type="checkbox" ${checks[k]?'checked':''} onchange="toggleCheck('${k}',this)">${e}</label>`}).join('')
++'<button class="btn" onclick="startTimer(60);closeModal();go(\'inicio\')">⏱️ Descanso 60s</button>';};
+function toggleCheck(k,el){const checks=JSON.parse(localStorage.getItem('treinoCell_checks')||'{}');
+if(el.checked)checks[k]=1;else delete checks[k];
+localStorage.setItem('treinoCell_checks',JSON.stringify(checks));
+el.closest('.excheck').classList.toggle('done',el.checked);renderWow();}
 // instalar
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
 document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;}
