@@ -80,43 +80,16 @@ canvas{width:100%;height:190px}
 <label>Cintura (cm)</label><input type="number" step="0.1" id="pCintura">
 <label>Quadril (cm)</label><input type="number" step="0.1" id="pQuadril">
 <button class="btn" onclick="saveProgress()">Salvar progresso 🌸</button>
-<canvas id="chart" width="640" height="190"></canvas><div id="progressList"></div></div></section>
+<canvas id="chart" width="640" height="190"></canvas><div id="progressList"></div></div><div class="card"><h2>📷 Minhas fotos</h2>
+<label>Foto de perfil (redondinha)</label><input type="file" accept="image/*" onchange="changePhoto(event,'avatar')">
+<label>Foto de capa</label><input type="file" accept="image/*" onchange="changePhoto(event,'cover')">
+<button class="btn alt" onclick="restorePhotos()">Voltar fotos originais</button></div></section>
 
 <section id="contato"><div class="card"><h2>📞 Contato</h2>
 <p><b>Cell</b> 🧸🌸<br>WhatsApp: (14) 99742-0543</p>
 <a class="btn" href="https://wa.me/5514997420543?text=Oi%20Cell!%20Quero%20saber%20do%20treino%20%F0%9F%A7%B8" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
 <button class="btn alt" onclick="go('inicio')">Instalar aplicativo</button></div></section>
 
-<section id="admin"><div class="card"><h2>🔐 Administração</h2>
-<div id="pinBox"><p>Digite o PIN para entrar.</p>
-<input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="PIN">
-<button class="btn" onclick="enterAdmin()">Entrar</button>
-<p class="small">Primeira entrada: PIN 1234. Depois crie o seu em Trocar PIN.</p></div>
-<div id="adminBox" style="display:none">
-<h3>🔐 Trocar PIN</h3>
-<input type="password" inputmode="numeric" maxlength="4" id="newPin" placeholder="Novo PIN (4 números)">
-<input type="password" inputmode="numeric" maxlength="4" id="newPin2" placeholder="Confirme o novo PIN">
-<button class="btn" onclick="changePin()">Salvar novo PIN</button>
-<p class="small">Se esquecer o PIN novo, limpar os dados do site no navegador volta o PIN para 1234 (apaga também os dados salvos no aparelho).</p>
-<h3>📷 Trocar fotos</h3>
-<label>Foto de perfil (redondinha)</label><input type="file" accept="image/*" onchange="changePhoto(event,'avatar')">
-<label>Foto de capa</label><input type="file" accept="image/*" onchange="changePhoto(event,'cover')">
-<button class="btn alt" onclick="restorePhotos()">Voltar fotos originais</button>
-<h3>🧸 Alunos / Clientes</h3><div id="admClientes"></div>
-<input id="cliNome" placeholder="Nome"><input id="cliTel" placeholder="WhatsApp">
-<button class="btn" onclick="addItem('clientes',['cliNome','cliTel'])">Adicionar aluno</button>
-<h3>📅 Agenda</h3><div id="admAgenda"></div>
-<input type="date" id="agData"><input id="agTxt" placeholder="Compromisso / treino">
-<button class="btn" onclick="addItem('agenda',['agData','agTxt'])">Adicionar na agenda</button>
-<h3>💰 Financeiro</h3><div id="admFin"></div>
-<select id="finTipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
-<input id="finTxt" placeholder="Descrição"><input type="number" step="0.01" id="finVal" placeholder="Valor R$">
-<button class="btn" onclick="addItem('financeiro',['finTipo','finTxt','finVal'])">Lançar</button>
-<h3>📦 Estoque</h3><div id="admEst"></div>
-<input id="estNome" placeholder="Item (ex.: whey, garrafa)"><input type="number" id="estQtd" placeholder="Quantidade">
-<button class="btn" onclick="addItem('estoque',['estNome','estQtd'])">Adicionar item</button>
-<h3>📊 Relatórios</h3><div id="admRel"></div>
-</div></div></section>
 </main>
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box">
@@ -130,7 +103,6 @@ canvas{width:100%;height:190px}
 <button data-s="agenda" onclick="go('agenda')"><span>📅</span>Agenda</button>
 <button data-s="progresso" onclick="go('progresso')"><span>📈</span>Progresso</button>
 <button data-s="contato" onclick="go('contato')"><span>📞</span>Contato</button>
-<button data-s="admin" onclick="go('admin')"><span>🔐</span>Administração</button>
 </nav>
 <script>
 const TREINOS=[
@@ -159,15 +131,6 @@ document.getElementById('progressList').innerHTML=p.length?'<table><tr><th>Data<
 function saveProgress(){const p=store('progresso');p.push({data:document.getElementById('pData').value,peso:document.getElementById('pPeso').value,cintura:document.getElementById('pCintura').value,quadril:document.getElementById('pQuadril').value});store('progresso',p);renderProgress();alert('Progresso salvo! 🧸🌸');}
 function delProgress(i){const p=store('progresso');p.splice(i,1);store('progresso',p);renderProgress();}
 renderProgress();
-// admin
-function currentPin(){return localStorage.getItem('treinoCell_pin')||'1234'}
-function enterAdmin(){if(document.getElementById('pinInput').value===currentPin()){
-document.getElementById('pinBox').style.display='none';document.getElementById('adminBox').style.display='block';renderAdmin();}
-else alert('PIN incorreto 🌸');}
-function changePin(){const a=document.getElementById('newPin').value,b=document.getElementById('newPin2').value;
-if(!/^\d{4}$/.test(a))return alert('PIN precisa ter 4 números.');
-if(a!==b)return alert('Os PINs não conferem.');
-localStorage.setItem('treinoCell_pin',a);alert('PIN novo salvo! 🔐');}
 function changePhoto(ev,kind){const f=ev.target.files[0];if(!f)return;const img=new Image();
 img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,900/Math.max(img.width,img.height));
 c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -178,18 +141,6 @@ if(a)document.getElementById('avatarImg').src=a;if(c)document.getElementById('co
 function restorePhotos(){localStorage.removeItem('treinoCell_avatar');localStorage.removeItem('treinoCell_cover');
 document.getElementById('avatarImg').src='assets/foto-cell-oculos.jpg';document.getElementById('coverImg').src='assets/capa-treino.jpg';}
 applyPhotos();
-function addItem(key,ids){const vals=ids.map(id=>document.getElementById(id).value.trim());
-if(vals.some(v=>!v))return alert('Preencha todos os campos 🌸');
-const arr=store(key);arr.push(vals);store(key,arr);ids.forEach(id=>document.getElementById(id).value='');renderAdmin();}
-function delItem(key,i){const arr=store(key);arr.splice(i,1);store(key,arr);renderAdmin();}
-function listHtml(key){const arr=store(key);return arr.length?'<table>'+arr.map((x,i)=>'<tr>'+x.map(v=>'<td>'+v+'</td>').join('')+`<td><button onclick="delItem('${key}',${i})">🗑️</button></td></tr>`).join('')+'</table>':'<p class="small">Nada aqui ainda 🌸</p>';}
-function renderAdmin(){
-document.getElementById('admClientes').innerHTML=listHtml('clientes');
-document.getElementById('admAgenda').innerHTML=listHtml('agenda');
-document.getElementById('admFin').innerHTML=listHtml('financeiro');
-document.getElementById('admEst').innerHTML=listHtml('estoque');
-const fin=store('financeiro');let saldo=0;fin.forEach(x=>{const v=parseFloat(x[2])||0;saldo+=x[0]==='entrada'?v:-v;});
-document.getElementById('admRel').innerHTML=`<p>Alunos: <b>${store('clientes').length}</b> 🧸<br>Compromissos: <b>${store('agenda').length}</b> 📅<br>Itens em estoque: <b>${store('estoque').length}</b> 📦<br>Saldo financeiro: <b>R$ ${saldo.toFixed(2).replace('.',',')}</b> 💰<br>Registros de progresso: <b>${store('progresso').length}</b> 📈</p>`;}
 
 // WOW academia
 const FRASES=['Você é mais forte do que imagina, Cell! 🧸💪','Um treino de cada vez, um dia de cada vez 🌸','Seu corpo agradece cada gota de suor 🔥','Disciplina é amor-próprio em ação 🌷','Hoje você vence a preguiça, amanhã colhe o resultado! 🏆'];
